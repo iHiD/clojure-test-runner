@@ -22,6 +22,15 @@ To test against the full clojure track and compare with with the results snapsho
 1. Clone the `exercism/clojure` repo to your local machine if you don't have it already
 2. Run: `./bin/run-exercise-tests.clj path-to-clojure-repo` (defaults to `../clojure`)
 
+To run a student's program:
+
+    $ ./bin/run-program.sh <directory path to program>
+
+It runs `main.clj` in that directory once with Babashka, with the directory on the classpath.
+The caller sets `INTEROP_CALLS` and `INTEROP_REPLIES` to the paths of two named pipes before it starts the script, and the program's library uses them.
+The program's output, error output and exit code are Babashka's own.
+`bin/run-program-tests.sh` tests the script with the program in `program-tests/maze`, and `bin/run-tests-in-docker.sh` runs it after the other tests.
+
 Build an uberjar:
 
     $ clojure -A:uberjar
