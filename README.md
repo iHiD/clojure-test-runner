@@ -29,9 +29,12 @@ To run a student's program:
 It runs `main.clj` in that directory once with Babashka, with the directory on the classpath.
 The caller sets `INTEROP_CALLS` and `INTEROP_REPLIES` to the paths of two named pipes before it starts the script, and the program's library uses them.
 The program's output, error output and exit code are Babashka's own.
-`bin/run-program-tests.sh` tests the script with the program in `program-tests/maze`, and `bin/run-tests-in-docker.sh` runs it after the other tests.
+`bin/run-program-tests.sh` tests the script with the programs in `program-tests/`, and `bin/run-tests-in-docker.sh` runs it after the other tests.
 
-`bin/run-program.sh` starts by sending one line on the calls pipe, which names the runner's features: `@launched`, then `tests.results_per_test`, `tests.task_ids` and `programs.stdout`, separated by tabs.
+`bin/run-program.sh` starts by sending one line on the calls pipe, which names the runner's features: `@launched`, then `tests.results_per_test`, `tests.task_ids`, `programs.stdout` and `programs.executed_lines`, separated by tabs.
+
+With `programs.executed_lines`, the program sends an event before each line of `main.clj` it runs, and one for each local a line bound.
+[docs/programs/executed_lines.md](docs/programs/executed_lines.md) describes the events.
 
 Build an uberjar:
 
