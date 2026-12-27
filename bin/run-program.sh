@@ -25,8 +25,9 @@ fi
 # the pipe until it closes also reads the program's calls.
 if [ -n "${INTEROP_CALLS:-}" ]; then
     exec 9> "${INTEROP_CALLS}"
-    printf '@launched\ttests.results_per_test\ttests.task_ids\tprograms.stdout\n' >&9
+    printf '@launched\ttests.results_per_test\ttests.task_ids\tprograms.stdout\tprograms.stdout_per_line\n' >&9
 fi
 
 cd "${1}"
-exec bb --classpath . main.clj
+# printlines.clj reads main.clj and runs it so that each print sends its line (see docs/programs/stdout_per_line.md).
+exec bb --classpath . /opt/test-runner/stdout-per-line/printlines.clj main.clj
