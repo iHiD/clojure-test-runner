@@ -31,13 +31,41 @@ The caller sets `INTEROP_CALLS` and `INTEROP_REPLIES` to the paths of two named 
 The program's output, error output and exit code are Babashka's own.
 `bin/run-program-tests.sh` tests the script with the programs in `program-tests/`, and `bin/run-tests-in-docker.sh` runs it after the other tests.
 
-`bin/run-program.sh` starts by sending one line on the calls pipe, which names the runner's features: `@launched`, then `tests.results_per_test`, `tests.task_ids`, `programs.stdout`, `programs.executed_lines` and `programs.stdout_per_line`, separated by tabs.
+`bin/run-program.sh` starts by sending one line on the calls pipe, which names the runner's features: `@launched`, then `tests.results_per_test`, `tests.task_ids`, `programs.stdout`, `programs.executed_lines`, `programs.stdout_per_line` and `programs.structured_errors`, separated by tabs.
 
 With `programs.executed_lines`, the program sends an event before each line of `main.clj` it runs, and one for each local a line bound.
 [docs/programs/executed_lines.md](docs/programs/executed_lines.md) describes the events.
 
 With `programs.stdout_per_line`, the program sends an event for each print, with the line of `main.clj` that printed it.
 [docs/programs/stdout_per_line.md](docs/programs/stdout_per_line.md) describes the events.
+
+When Babashka stops the program with an error, `bin/run-program.sh` sends an `@error_raised` event on the calls pipe after the program has ended.
+Babashka still prints the error to the error output, and the exit code is Babashka's.
+The event's fields are the kind, the line, the type and the message, then `file`, `start_column` and `raw`.
+`raw` is the report Babashka printed, without the program's folder.
+
+- The kind is `syntax` for an error from Babashka's reader, such as a bracket that isn't closed.
+  Its line and column are where the unclosed form opens.
+- The kind is `compile` for an error from Babashka's analyser, such as `Unable to resolve symbol: jump`, which it finds before it runs the form.
+- The kind is `runtime` for any other error.
+  The type is the exception's class, such as `java.lang.ArithmeticException`, and an `@error_frame_added` event follows for each place in `main.clj` in the stack trace, innermost first.
+  Its fields are the line, the file and the function, which is empty at the top level.
+- A syntax or compile error has an empty type, because Babashka gives them all the type `clojure.lang.ExceptionInfo`.
+
+```
+@error_raised	syntax	5		EOF while reading, expected ) to match ( at [5,1]	file	main.clj	start_column	1	raw	----- Error -----...
+```
+
+```
+@error_raised	runtime	5	java.lang.ArithmeticException	Divide by zero	file	main.clj	start_column	3	raw	----- Error -----...
+@error_frame_added	5	main.clj	steps-left
+@error_frame_added	9	main.clj	walk
+@error_frame_added	11	main.clj	
+```
+
+Babashka reads a program one form at a time, so the calls before an error still happen.
+`bin/program_errors.clj` reads the report from the error output, which goes through a file so the script can read it after the program ends.
+A program that calls `System/exit`, or that the library stops after a failed call, sends no error.
 
 Build an uberjar:
 
