@@ -25,9 +25,10 @@ fi
 # the pipe until it closes also reads the program's calls.
 if [ -n "${INTEROP_CALLS:-}" ]; then
     exec 9> "${INTEROP_CALLS}"
-    printf '@launched\ttests.results_per_test\ttests.task_ids\tprograms.stdout\tprograms.executed_lines\n' >&9
+    printf '@launched\ttests.results_per_test\ttests.task_ids\tprograms.stdout\tprograms.executed_lines\tprograms.stdout_per_line\n' >&9
 fi
 
 cd "${1}"
-# The tracer reads main.clj and runs it so that it reports each line it runs (see docs/programs/executed_lines.md).
-exec bb --classpath . /opt/test-runner/line-trace/linetrace.clj main.clj
+# bin/run-program.clj reads main.clj and runs it so that it reports each line it runs and each print with its line
+# (see docs/programs/executed_lines.md and docs/programs/stdout_per_line.md).
+exec bb --classpath .:/opt/test-runner/line-trace:/opt/test-runner/stdout-per-line /opt/test-runner/bin/run-program.clj main.clj

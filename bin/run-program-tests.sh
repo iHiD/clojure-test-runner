@@ -14,7 +14,7 @@ set -uo pipefail
 
 program_dir="$(realpath program-tests/maze)"
 # bin/run-program.sh sends this line before the program starts.
-launched=$'@launched\ttests.results_per_test\ttests.task_ids\tprograms.stdout\tprograms.executed_lines\n'
+launched=$'@launched\ttests.results_per_test\ttests.task_ids\tprograms.stdout\tprograms.executed_lines\tprograms.stdout_per_line\n'
 exit_code=0
 
 # Runs the program, answers each call with the next argument (or "ok" once
@@ -55,11 +55,11 @@ function check {
 }
 
 check "calls carry their lines and replies reach the program" \
-  "${launched}"$'program_started\t0\n@line_started\t4\nmove\t4\n@line_started\t5\ncan_move\t5\n@line_started\t6\nturn_left\t6\n@line_started\t8\n@line_started\t9\n' "finished" 3 \
+  "${launched}"$'program_started\t0\n@line_started\t4\nmove\t4\n@line_started\t5\ncan_move\t5\n@line_started\t6\nturn_left\t6\n@line_started\t8\n@stdout_written\t8\tfinished\\n\n@line_started\t9\n' "finished" 3 \
   'ok' 'ok' 'ok\ttrue' 'ok'
 
 check "a false reply takes the other branch" \
-  "${launched}"$'program_started\t0\n@line_started\t4\nmove\t4\n@line_started\t5\ncan_move\t5\n@line_started\t7\nturn_right\t7\n@line_started\t8\n@line_started\t9\n' "finished" 3 \
+  "${launched}"$'program_started\t0\n@line_started\t4\nmove\t4\n@line_started\t5\ncan_move\t5\n@line_started\t7\nturn_right\t7\n@line_started\t8\n@stdout_written\t8\tfinished\\n\n@line_started\t9\n' "finished" 3 \
   'ok' 'ok' 'ok\tfalse' 'ok'
 
 check "an error reply stops the program with exit code 1" \
@@ -73,5 +73,9 @@ check "a done reply stops the program with exit code 0" \
 program_dir="$(realpath program-tests/lines)"
 check "lines, changes and calls match program-tests/lines/expected_calls.txt" \
   "$(cat program-tests/lines/expected_calls.txt)"$'\n' "" 0
+
+program_dir="$(realpath program-tests/output)"
+check "prints and calls match program-tests/output/expected_calls.txt" \
+  "${launched}$(cat program-tests/output/expected_calls.txt)"$'\n' $'Starting\nmoved\na\tb\\c\nrr3 moves' 0
 
 exit ${exit_code}

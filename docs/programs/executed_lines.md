@@ -50,7 +50,7 @@ move	7
 ## How it works
 
 Babashka has no hook that is called on every line.
-`bin/run-program.sh` runs `line-trace/linetrace.clj` with `main.clj`.
+`bin/run-program.sh` runs `bin/run-program.clj` with `main.clj`, which hands each form to `stdout-per-line/printlines.clj` and then to `line-trace/linetrace.clj`.
 It reads the program's forms with their lines, inserts a call that starts a line in front of each step, and a call after each binding that sends the local, and then evaluates the forms in order.
 A world's functions are macros that take the line from their own form, so the rewritten forms keep the lines they were read with.
 

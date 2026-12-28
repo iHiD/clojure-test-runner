@@ -158,14 +158,19 @@
                                :auto-resolve {:current 'main}})
     (catch clojure.lang.ExceptionInfo _ nil)))
 
-(defn run [file]
-  (if-let [forms (parse file)]
-    (binding [*ns* *ns* *file* file]
-      (doseq [form forms
-              step (top-level form)]
-        (eval step)))
-    ;; If the file can't be read, Babashka takes over this process and reads it again untraced,
-    ;; so its error and the line in it are the same as without the trace.
-    (process/exec "bb" "--classpath" "." file)))
+(defn run
+  "Runs the file traced. bin/run-program.clj passes printlines/rewrite as prepare, which
+  rewrites each form for stdout_per_line before the trace is added."
+  ([file] (run file identity))
+  ([file prepare]
+   (if-let [forms (parse file)]
+     (binding [*ns* *ns* *file* file]
+       (doseq [form forms
+               step (top-level (prepare form))]
+         (eval step)))
+     ;; If the file can't be read, Babashka takes over this process and reads it again untraced,
+     ;; so its error and the line in it are the same as without the trace.
+     (process/exec "bb" "--classpath" "." file))))
 
-(run (first *command-line-args*))
+(when (= *file* (System/getProperty "babashka.file"))
+  (run (first *command-line-args*)))
